@@ -34,11 +34,6 @@ contact:
 apk:
 apklink:
 ---
-Obstetrics Viva Questions
-category: Materials
-posted: 2026-12-01 01:17
-[file] DOC-20261128-WA0008.pdf | files/mx3ngvs1-DOC-20261128-WA0008.pdf
----
 day: 2026-11-25
 done integrated
 ---
