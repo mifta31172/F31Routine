@@ -262,6 +262,7 @@ html{touch-action:manipulation}button,a,label,summary{touch-action:manipulation}
 
 .bdl{padding:0 12px 12px}.bd{border-top:1px solid var(--bd);padding:8px 0}.bd.on{background:var(--as);border-radius:10px;padding:8px}.bd small{color:var(--ac);font-weight:800;font-size:.74em}
 .bdr{display:flex;flex-direction:column;gap:2px}.bdr b{font-size:.9em;line-height:1.35}.bdr span{font-size:.8em;color:var(--mu)}.bdr i{font-style:normal;color:var(--ac)}
+.bl{display:flex;flex-direction:column;gap:1px;margin:3px 0}.bl small{color:var(--ac);font-weight:800;font-size:.72em}.bl b{font-size:.9em;line-height:1.3}.bl span{font-size:.8em;color:var(--mu)}
 </style></head>
 <body>
 <div id="splash"></div>
@@ -1944,7 +1945,7 @@ async function admLogin(t){const c=GH();const rp=await ghApi('/repos/'+c.o+'/'+c
  let ed=[];try{const j=await ghApi('/repos/'+c.o+'/'+c.r+'/contents/editors.json',t);ed=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\s/g,'')),ch=>ch.charCodeAt(0))))}catch(e){}
  if(ed.some(x=>hs.includes(x.h))){ls('gh',t);ls('adm','');ls('ed','1');return}
  throw new Error('notadmin')}
-const ghErr=e=>({401:'The token is not valid or has expired.',403:'This token cannot write to the repository. Give it Contents: Read and write access.',404:'The repository or file was not found.',409:'The file changed while you were editing. Reload it and try again.',422:'The file changed while you were editing. Reload it and try again.',email:'Give the token the Email addresses: Read-only account permission, so that your admin e-mail can be verified.',notadmin:'This GitHub account is not the authorised admin of this app.',nocode:'Unlock the directory with the batch code first, then edit.',nogh:'The repository is not configured.'})[e.message]||(!ONL?'You are offline. Connect to the internet and try again.':'Could not reach GitHub. Check your internet connection and try again.');
+const ghErr=e=>({401:'The token is not valid or has expired.',403:'This token cannot write to the repository. Give it Contents: Read and write access.',404:'The repository or file was not found.',409:'The file changed while you were editing. Reload it and try again.',422:'The file changed while you were editing. Reload it and try again.',email:'Give the token the Email addresses: Read-only account permission, so that your admin e-mail can be verified.',notadmin:'This GitHub account is not the authorised admin of this app.',badtopics:'Some topic lines are not in the form: day | time | topic | teacher. Fix them and save again.',nocode:'Unlock the directory with the batch code first, then edit.',nogh:'The repository is not configured.'})[e.message]||(!ONL?'You are offline. Connect to the internet and try again.':'Could not reach GitHub. Check your internet connection and try again.');
 async function ghDo(fn,ok){try{st.altErr=0;await fn();st.hold=Date.now()+18e4;render();am(st.altErr?ok+' The notification could not be sent. Use Send a notification to try again.':ok);st.altErr=0}catch(e){if(e&&e.message=='401'){ls('gh','');ls('adm','');ls('ed','');render();am(ghErr(e));return}am(ghErr(e))}}
 const ins=(t,b)=>{const m=/\n-{3,}[ \t]*\n/.exec(t);if(!m)return t.replace(/\s+$/,'')+'\n---\n'+b+'\n';const i=m.index+m[0].length;return t.slice(0,i)+b+'\n---\n'+t.slice(i)};
 function replBlock(t,raw,nb){const p=blocks(t);for(let i=0;i<p.length;i+=2)if(p[i]===raw){p[i]=nb;return p.join('')}throw new Error('409')}
@@ -2549,16 +2550,17 @@ function blkThumbs(){const t=today(),B=evs(g).filter(e=>e.k=='b'),cur=B.find(e=>
  if(cur){const tot=wdays(cur),dn=Math.min(tot,wto(cur,t));a=`<b>${subj(cur.t)||'🏥'} ${esc(short(cur.t,15))}</b><small>Day ${dn} of ${tot}</small>`}
  else if(nx){const d=Math.round((nx.s-t)/DAY);a=`<b>${subj(nx.t)||'🏥'} ${esc(short(nx.t,15))}</b><small>${d==1?'Starts tomorrow':'Starts in '+d+' days'}</small>`}else a='<b>🏥 Done</b><small>Block complete</small>';
  return `<button class=bth data-t=schedule aria-label="Open block posting"><span class=bta><small class=bk>Block posting · Group ${esc(g||'')}</small>${a}</span>${BSL.map(s=>{const nw=cur&&!off&&m>=s[0]&&m<s[1];return `<span class="bt${nw?' nw':''}"><b>${s[2]} ${s[3].split(' ')[0]}</b><small>${h12(s[0])}–${h12(s[1])}${s[1]>=720?'pm':'am'}</small></span>`}).join('')}</button>`}
-let BG={g:'A',rows:null};
+let BG={g:'A',rows:null,open:-1,tx:{},fn:{}};
 const BDEPT=['Internal Medicine','Paediatrics','Psychiatry','Dermatology','Surgery','Orthopedics','Urology','Burn','Ophthalmology','ENT','Gynaecology','Obstetrics'];
 function bgRows(){if(!BG.rows)BG.rows=evs(BG.g).filter(e=>e.k=='b').map(e=>({t:e.t,s:ymd(e.s),e:ymd(e.e),n:e.n||''}));return BG.rows}
-function bgSnap(){if(!BG.rows)return;BG.rows.forEach((r,i)=>{const v=id=>{const x=$('#'+id+i);return x?x.value:null};let x;if((x=v('bdt'))!=null&&x)r.t=x;if((x=v('bds'))!=null&&x)r.s=x;if((x=v('bde'))!=null&&x)r.e=x;if((x=v('bdn'))!=null)r.n=x.trim()})}
+function bgSnap(){if(!BG.rows)return;BG.tx=BG.tx||{};BG.fn=BG.fn||{};BG.rows.forEach((r,i)=>{const v=id=>{const x=$('#'+id+i);return x?x.value:null};let x;if((x=v('bdt'))!=null&&x)r.t=x;if((x=v('bds'))!=null&&x)r.s=x;if((x=v('bde'))!=null&&x)r.e=x;if((x=v('bdn'))!=null)r.n=x.trim();if((x=v('btx'))!=null)BG.tx[i]=x;const f=$('#bfn'+i);if(f)BG.fn[i]=!!f.checked})}
 function blkAdminCard(){const R=bgRows(),over=!!(st.block&&Array.isArray(st.block[BG.g]));
  return `<div class=card><b>🏥 Block posting (edit postings)</b><small>Change a group’s departments, dates or duty notes. Students see it at once.</small><div class=chips style="padding:4px 0;flex-wrap:wrap">${[...G].map(c=>`<button class="chip${BG.g==c?' on':''}" data-bgg=${c}>Group ${c}</button>`).join('')}</div><small>${over?'This group has custom postings.':'This group uses the default schedule.'}</small>`
- +R.map((r,i)=>`<div class=card style="background:var(--cd2)"><select id=bdt${i}>${BDEPT.concat(BDEPT.includes(r.t)?[]:[r.t]).map(x=>`<option${x==r.t?' selected':''}>${esc(x)}</option>`).join('')}</select><div class=r2><label class=fl>From<input id=bds${i} type=date value="${esc(r.s)}"></label><label class=fl>To<input id=bde${i} type=date value="${esc(r.e)}"></label></div><input id=bdn${i} placeholder="Duty note, ward or floor (optional)" value="${esc(r.n||'')}"><button class="link dng" data-bdel="${i}">Remove posting</button></div>`).join('')
+ +R.map((r,i)=>`<div class=card style="background:var(--cd2)"><select id=bdt${i}>${BDEPT.concat(BDEPT.includes(r.t)?[]:[r.t]).map(x=>`<option${x==r.t?' selected':''}>${esc(x)}</option>`).join('')}</select><div class=r2><label class=fl>From<input id=bds${i} type=date value="${esc(r.s)}"></label><label class=fl>To<input id=bde${i} type=date value="${esc(r.e)}"></label></div><input id=bdn${i} placeholder="Duty note, ward or floor (optional)" value="${esc(r.n||'')}"><div class=nb><button class=link data-btop="${i}">${BG.open===i?'Hide daily topics':'Daily topics'}</button><button class="link dng" data-bdel="${i}">Remove posting</button></div>${BG.open===i?`<small class=hint>One line per session: day number | time | topic | teacher. Example: 1 | 9:00–10:00 | ANC | Dr. Name</small><textarea id=btx${i} rows=8>${esc(BG.tx&&BG.tx[i]!=null?BG.tx[i]:bdText({t:r.t,s:new Date(r.s+'T00:00'),e:new Date(r.e+'T00:00')}))}</textarea><label class=dchk><input type=checkbox id=bfn${i}${BG.fn&&BG.fn[i]!=null?(BG.fn[i]?' checked':''):((st.block&&st.block.topics&&st.block.topics[BG.g+'|'+r.t]&&st.block.topics[BG.g+'|'+r.t].final)?' checked':'')}>Final (confirmed for this group)</label>`:''}</div>`).join('')
  +`<div class=nb><button class=link data-badd=1>+ Add posting</button>${over?'<button class="link dng" data-breset=1>Back to default</button>':''}</div><div class=ntc>${ntHtml()}</div><button class=act id=bgsave>Save Group ${BG.g} postings</button><small id=am></small></div>`}
 function blockAct(b,d){
- if('bgg' in d){bgSnap();BG={g:d.bgg,rows:null};return 1}
+ if('bgg' in d){bgSnap();BG={g:d.bgg,rows:null,open:-1,tx:{},fn:{}};return 1}
+ if('btop' in d){bgSnap();BG.open=BG.open===+d.btop?-1:+d.btop;return 1}
  if('badd' in d){bgSnap();const R=bgRows(),l=R[R.length-1];R.push({t:'Internal Medicine',s:l?l.e:'2026-12-01',e:l?l.e:'2026-12-01',n:''});return 1}
  if('bdel' in d){bgSnap();bgRows().splice(+d.bdel,1);return 1}
  return 0}
@@ -2590,12 +2592,63 @@ const BDAYS={
 ['Discharging ears, Deafness. X-rays in ENT','Dr. S. M. Faisal Zishan','History taking, examination and investigations of ear diseases','Dr. Shahed Hasan'],
 ['Nasal obstruction, Septal deviation. Nose bleeding, Instruments in ENT','Dr. S. M. Faisal Zishan','History taking, examination and investigations of diseases of the nose and paranasal sinuses','Dr. Shahed Hasan']]};
 const BRULES=['12 weeks of block posting from 1 December 2026 to 1 March 2027. It is a full-time preparation for internship training.','Working hours: 9:00 am to 2:30 pm (compulsory), 2:30 to 4:00 pm break, 4:00 to 8:30 pm (compulsory).','Duties: small group teaching, ward round, and roster duty in the morning and evening hours.','Every student has a separate logbook for attendance and performance. The logbook is attached to the formative assessment.'];
-function bdayInfo(p,date){const A=BDAYS[p.t];if(!A)return null;let n=0;for(let d=new Date(p.s);d<=date&&d<=p.e;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1))if(wk0(d))n++;return n>0?A[n-1]||null:null}
-const BSRC={Dermatology:'Department of Dermatology notice, 30.11.2026'},bsrc=t=>BSRC[t]||'Department of Surgery memo, 28.11.2026';
-const tch=a=>typeof a[1]=='object'?(a[1][g]||''):a[1];
-const bdLine=a=>`<div class=bdr><b>${esc(a[0])}</b><span>👩‍🏫 ${esc(tch(a))}</span>${a[2]?`<span>🌙 ${esc(a[2])}${a[3]?' · <i>'+esc(a[3])+'</i>':''}</span>`:''}</div>`;
-function bdList(p){const A=BDAYS[p.t];if(!A)return'';const t=today();let n=0,o='';for(let d=new Date(p.s);d<=p.e;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)){if(!wk0(d))continue;const a=A[n++];if(!a)break;o+=`<div class="bd${+d==+t?' on':''}"><small>${d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</small>${bdLine(a)}</div>`}return `<div class=bdl><small class=hint>Daily topics · ${esc(bsrc(p.t))}</small>${o}</div>`}
-function blkToday(){const t=today();if(!wk0(t))return'';const p=evs(g).find(e=>e.k=='b'&&e.s<=t&&t<=e.e),a=p&&bdayInfo(p,t);return a?`<div class=card><b>📌 Today’s topics · ${esc(p.t)}</b><div class=bdr><span>☀️ <b>${esc(a[0])}</b></span><span>👩‍🏫 ${esc(tch(a))}</span>${a[2]?`<span>🌙 ${esc(a[2])}${a[3]?' · <i>'+esc(a[3])+'</i>':''}</span>`:''}</div></div>`:''}
+/* ---------- daily topics for each posting: built-in routines, admin-edited topics, tentative or final ---------- */
+const GR={A:[1,30],B:[31,60],C:[61,90],D:[91,120],E:[121,150],F:[151,181]};
+const OBS=[[['ANC','Dr. Fahmida Zesmin'],['New born examination','Dr. Fahmida Zesmin'],['Obstetric examination','Dr. Fahmida Zesmin']],
+[['Prolonged and obstructed labour','Dr. Shabnam Sultana'],['Destructive operation','Dr. Shabnam Sultana'],['Case discussion (normal labour)','Dr. Rajib Roy']],
+[['Normal labour','Dr. Samiya Alam'],['IOL, augmentation of labour, partograph','Dr. Samiya Alam'],['Emergency obstetric operation','Dr. Anwara Begum']],
+[['Malpresentation','Dr. Rabeya Bilkis'],['Malposition','Dr. Rajib Roy'],['AVD','Dr. Anwara Begum']],
+[['Box question solve','Dr. Samiya Alam'],['Box question solve','Dr. Samiya Alam'],['','']],
+[['GDM','Dr. Shipra Nondi'],['APH','Dr. Tripti Sarkar'],['Case discussion (APH)','Dr. Tripti Sarkar']],
+[['AMTSL','Dr. Sultana Begum'],['PPH','Dr. Sultana Begum'],['LUCS operation','Dr. Tripti Sarkar']],
+[['IUGR','Dr. Mahejabeen'],['IUD','Dr. Shipra Nondi'],['Case discussion (IUD)','Dr. Sultana Begum']],
+[['Hypertensive disorder in pregnancy, PE','Dr. Samiya Alam'],['Eclampsia','Dr. Samiya Alam'],['Case discussion (PE)','Dr. Tabassum']],
+[['PROM','Dr. Shabnam Sultana'],['Pre-term labour, ACS','Dr. Shabnam Sultana'],['Case discussion (PROM)','Dr. Zakia Sultana']],
+[['Normal puerperium','Prof. Dr. Dilruba Zeba'],['Abnormal puerperium','Prof. Dr. Dilruba Zeba'],['Case discussion (puerperium)','Dr. Rajib Roy']],
+[['Obs box question solve','Dr. Rabeya Bilkis'],['Obs box question solve','Dr. Rajib Roy'],['Box question solve','Dr. Rajib Roy']]];
+const MED=[['History taking','Prof. Dr. Khan Md Arif','Asso. Prof. Dr. Shamsul Arefin Patway','History taking and writing','Dr Al Amin Sabuj'],
+['Respiratory system','Prof. Dr. Mohammad Shahadat Hossain','Asso. Prof. Dr. Muhammad Fazlul Haque','General examination','Dr Masud'],
+['Alimentary system','Prof. Dr. M M Shahin Ul Islam','Asso. Prof. Dr Mridha Md Shahinuzzaman','Respiratory system examination','Dr Mahbub'],
+['Cardiovascular system','Asso. Prof. Dr. M. M Bodiuzzaman','Prof. Dr. Mohammad Iqbal Hossain','Cardiovascular system examination','Dr Minhaj'],
+['Nephrology','Assist. Prof. Dr. Nazir Uddin Talukder','Assist. Prof. Dr. Sharifunnesa','Cranial nerve examination, motor and sensory examination','Dr Masud'],
+['Neurology','Asso. Prof. Dr Abu Ahmed Abdullah','Assist. Prof. Dr. Md. Wahiduzzaman','Abdomen examination','Dr Md Gulam Kibria'],
+['Haematology','Asso. Prof. Dr Mridha Md Shahinuzzaman','Assist. Prof. Dr. Khandakar Aman Abdullah Najib','Data interpretation','Dr Md Gulam Kibria'],
+['Infectious diseases and immunization','Assist. Prof. Dr. Mamun Morshed','Assist. Prof. Dr. Mostofa Arif','Data interpretation','Dr Minhaj'],
+['Endocrinology and genetics','Asso. Prof. Dr. Shamsul Arefin Patway','Dr. Nirmal Kumar Biswas','X-rays, instruments, photograph','Dr Al Amin Sabuj'],
+['X-rays, instruments, photograph, data interpretation','Prof. Dr. Mohammad Iqbal Hossain','Assist. Prof. Dr. Khandakar Aman Abdullah Najib','X-rays, instruments, photograph','Dr Mahbub'],
+['Case presentation and discussion','All Teachers',null,'Case presentation and discussion','All Registrars'],
+['Block final','All Teachers',null,'Block final','All Registrars']];
+const SURGV='Prof. Dr. Swapan Kumar Biswas';
+const SURG=[['Dr. Saiful Islam Khan','Examination of inguinal hernia',SURGV,'Dr. Md. Shafiqul Islam','History taking and case presentation'],
+['Dr. Muhammad Mofazzal Hossain','Examination of lump',SURGV,'Dr. A.S.M. Tanjilur Rahman','Breast disease: benign and malignant'],
+['Dr. Md. Atikul Ahsan','Examination of lump',SURGV+', Dr. Md. Badsha Molla (Paedi surgery)','Dr. Fazlul Haque Shovon','Obstructive jaundice'],
+['Dr. Md. Shafiqul Islam','Ulcer, peripheral arterial diseases',SURGV,'Dr. Md. Osman Goni','Gastric outlet obstruction, Ca stomach'],
+['Dr. AKM. Al Masud','Ventral hernia',SURGV+', Dr. Md. Shafiqul Islam (Neurosurgery)','Dr. Md. Atikul Ahsan','Acute appendicitis and lump'],
+['Dr. A.S.M. Tanjilur Rahman','Examination of scrotal swellings',SURGV,'Dr. Saiful Islam Khan','Abdominal lump'],
+['Dr. Fazlul Haque Shovon','Examination of inguinal hernia',SURGV,'Dr. Muhammad Mofazzal Hossain','Acute and chronic cholecystitis'],
+['Dr. Md. Osman Goni','Ulcer',SURGV,'Dr. AKM. Al Masud','X-rays, instruments, sutures, specimen']];
+const PED=[['Neonatology','Dr. Abu Faisal Md Pervez','01712025076'],['Short case and IMCI','Dr. Mst. Naznin Sarker','01714257282'],['Short case and IMCI','Dr. Mst. Naznin Sarker','01714257282'],['Long case','Dr. Gius Uddin Ahmed','01711979470'],['Long case','Dr. Gius Uddin Ahmed','01711979470'],['Preparation for viva examination','Dr. Khalid Ahmed Syfullah','01946826462']];
+const BTOP={
+'Obstetrics':{conf:['C'],src:'Dept. of Obs and Gynae routine, Group C, 30.11.2026',days:OBS.map(d=>d.map((x,i)=>[['9:00–10:00 am','10:00–11:00 am','11:30 am–1:00 pm'][i],x[0],x[1]]).filter(l=>l[1]))},
+'Internal Medicine':{conf:['A'],src:'Dept. of Medicine block schedule, A batch',days:MED.map(r=>[['Morning',r[0],r[2]?[r[1],r[2]]:r[1]],['Afternoon',r[3],/^All/.test(r[4])?r[4]:'Facilitator: '+r[4]]])},
+'Surgery':{conf:['D'],src:'Dept. of Surgery schedule, Group D, 28.11.2026',days:SURG.map(r=>[['Short case 9:00–10:30',r[1],r[0]],['SOE / Viva 10:30–12:00','Viva and SOE',r[2]],['Long case 12:00–2:30',r[4],r[3]]])},
+'Paediatrics':{conf:['E'],src:'Dept. of Paediatrics routine, Group E, 30.11.2026',days:PED.map(r=>[['Small group teaching 9:30–11:00 am',r[0],r[1]+' · '+r[2]],['Ward round 11:00 am–2:30 pm','Ward round','']])}};
+const BSRC={Dermatology:'Dept. of Dermatology notice, 30.11.2026'};
+function bwho(w){if(!Array.isArray(w))return w;const r=GR[g];if(!r)return w.join(' · ');const a=r[0],m=a+14;return g+'1 (Roll '+a+'–'+m+'): '+w[0]+' · '+g+'2 (Roll '+(m+1)+'–'+r[1]+'): '+w[1]}
+function bidx(p,date){let n=0;for(let d=new Date(p.s);d<=date&&d<=p.e;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1))if(wk0(d))n++;return n}
+function bdayInfo(p,date){const n=bidx(p,date);if(n<1)return null;
+ const T=st.block&&st.block.topics&&st.block.topics[g+'|'+p.t];
+ if(T&&Array.isArray(T.days)){const L=T.days.filter(x=>+x.d==n).map(x=>[x.l||'',x.t||'',x.w||'']);return L.length?{L,tent:!T.final,src:'Updated by the admin'}:null}
+ const B=BTOP[p.t];if(B){const L=B.days[n-1];return L?{L,tent:!B.conf.includes(g),src:B.src}:null}
+ const A=BDAYS[p.t];if(A&&A[n-1]){const a=A[n-1],w=typeof a[1]=='object'?(a[1][g]||''):a[1],L=[['Morning',a[0],w]];if(a[2])L.push(['Evening',a[2],a[3]||'']);return{L,tent:false,src:BSRC[p.t]||'Dept. of Surgery memo, 28.11.2026'}}
+ return null}
+const bdLn=l=>`<div class=bl>${l[0]?'<small>'+esc(l[0])+'</small>':''}<b>${esc(l[1])}</b>${l[2]?'<span>👩‍🏫 '+esc(bwho(l[2]))+'</span>':''}</div>`;
+const tentChip=i=>i.tent?'<span class="pill">Tentative</span>':'<span class="pill ok">Final</span>';
+function bdList(p){let o='',first=null;const t=today();for(let d=new Date(p.s);d<=p.e;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)){if(!wk0(d))continue;const a=bdayInfo(p,d);if(!a)continue;first=first||a;o+=`<div class="bd${+d==+t?' on':''}"><small>${d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</small>${a.L.map(bdLn).join('')}</div>`}
+ return first?`<div class=bdl><small class=hint>Daily topics ${tentChip(first)} ${esc(first.src)}</small>${first.tent?'<small class=hint>Not confirmed for your group yet. Topics and teachers may change. Check the notices.</small>':''}${o}</div>`:''}
+function blkToday(){const t=today();if(!wk0(t))return'';const p=evs(g).find(e=>e.k=='b'&&e.s<=t&&t<=e.e),a=p&&bdayInfo(p,t);return a?`<div class=card><div class=tt><b>📌 Today · ${esc(p.t)}</b>${tentChip(a)}</div>${a.L.map(bdLn).join('')}${a.tent?'<small class=hint>Tentative. May change.</small>':''}</div>`:''}
+function bdText(p){let n=0,o=[];for(let d=new Date(p.s);d<=p.e;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)){if(!wk0(d))continue;n++;const a=bdayInfo(p,d);if(a)a.L.forEach(l=>o.push(n+' | '+(l[0]||'')+' | '+l[1]+' | '+(Array.isArray(l[2])?l[2].join(' ; '):l[2]||'')))}return o.join('\n')}
+function bdParse(txt){const days=[];let bad=0;String(txt).split('\n').forEach(l=>{if(!l.trim())return;const p=l.split('|').map(x=>x.trim());const d=+p[0];if(!(d>=1&&d<=60)||p.length<3||!(p[2]||p[1])){bad++;return}if(p.length==3)days.push({d,l:'',t:p[1],w:p[2]});else days.push({d,l:p[1],t:p[2],w:p.slice(3).join(' | ')})});return{days,bad}}
 
 /* ---------- clinical calculators (pure functions, easy to test) ---------- */
 const Calc={
@@ -2762,7 +2815,7 @@ if(b.id=='acan'){await doCancel(A);return}
   await A(async()=>{const c=GH(),base='/repos/'+c.o+'/'+c.r+'/contents/viva/';let sha;try{sha=(await ghApi(base+nm,tok())).sha}catch(e){if(String(e.message)!='404')throw e}const b1={message:'Viva pack',content:enc(txt)};if(sha)b1.sha=sha;await ghApi(base+nm,tok(),'PUT',b1);
    let man={packs:[]},ms;try{const j=await ghApi(base+'manifest.json',tok());ms=j.sha;man=JSON.parse(dec(j.content))}catch(e){if(String(e.message)!='404')throw e}const p=(man.packs||[]).find(x=>x.f==nm);if(p)p.v=(p.v||1)+1;else man.packs=(man.packs||[]).concat([{f:nm,v:1}]);const b2={message:'Viva manifest',content:enc(JSON.stringify(man,null,1))};if(ms)b2.sha=ms;await ghApi(base+'manifest.json',tok(),'PUT',b2)},n+' questions added. Students get them within a day, or at once after reopening the app.');return}
  if(b.id=='bgsave'){bgSnap();const R=bgRows(),gg=BG.g;for(const r of R){if(!r.t||!r.s||!r.e||r.e<r.s){am('Check the dates: each posting needs a department, a start date and an end date that is not before it.');return}}
-  await A(async()=>{const c=GH(),base='/repos/'+c.o+'/'+c.r+'/contents/block.json';let obj={},sha;try{const j=await ghApi(base,tok());sha=j.sha;obj=JSON.parse(dec(j.content))}catch(e){if(String(e.message)!='404')throw e}obj[gg]=R.map(r=>({t:r.t,s:r.s,e:r.e,n:r.n||''}));const body={message:'Update block posting',content:enc(JSON.stringify(obj,null,1))};if(sha)body.sha=sha;await ghApi(base,tok(),'PUT',body);st.block=obj;ls('blkj',JSON.stringify(obj));BG.rows=null;await sendSafe('Block posting updated','Group '+gg+' block posting was changed. Open Block posting to see it.')},'Saved. Students see the new Group '+gg+' postings at once.');return}
+  await A(async()=>{const c=GH(),base='/repos/'+c.o+'/'+c.r+'/contents/block.json';let obj={},sha;try{const j=await ghApi(base,tok());sha=j.sha;obj=JSON.parse(dec(j.content))}catch(e){if(String(e.message)!='404')throw e}obj[gg]=R.map(r=>({t:r.t,s:r.s,e:r.e,n:r.n||''}));obj.topics=obj.topics||{};R.forEach((r,i)=>{if(BG.tx&&BG.tx[i]!=null){const k=gg+'|'+r.t,q=bdParse(BG.tx[i]);if(!BG.tx[i].trim()){delete obj.topics[k]}else{if(q.bad)throw new Error('badtopics');obj.topics[k]={final:!!(BG.fn&&BG.fn[i]),days:q.days}}}});const body={message:'Update block posting',content:enc(JSON.stringify(obj,null,1))};if(sha)body.sha=sha;await ghApi(base,tok(),'PUT',body);st.block=obj;ls('blkj',JSON.stringify(obj));BG.rows=null;await sendSafe('Block posting updated','Group '+gg+' block posting was changed. Open Block posting to see it.')},'Saved. Students see the new Group '+gg+' postings and topics at once.');return}
  if('breset' in d){await A(async()=>{const c=GH(),base='/repos/'+c.o+'/'+c.r+'/contents/block.json';const j=await ghApi(base,tok()),obj=JSON.parse(dec(j.content));delete obj[BG.g];await ghApi(base,tok(),'PUT',{message:'Reset block posting',content:enc(JSON.stringify(obj,null,1)),sha:j.sha});st.block=obj;ls('blkj',JSON.stringify(obj));BG.rows=null},'Group '+BG.g+' is back to the default schedule.');return}
  if('dedit' in d){DED=+d.dedit||0;render();return}
  if('dsave' in d){const r=+d.dsave,e=DIRM[r];if(!e||!isAdm())return;const nm=($('#den').value||'').trim(),nk=($('#dnk').value||'').trim(),ph=($('#dph').value||'').replace(/\s/g,''),hd=$('#dhd').checked;
