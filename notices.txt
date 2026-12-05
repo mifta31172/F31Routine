@@ -34,6 +34,9 @@ contact:
 apk:
 apklink:
 ---
+day: 2026-12-05
+done all
+---
 day: 2026-12-01
 done all
 ---
