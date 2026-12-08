@@ -35,7 +35,6 @@ apk:
 apklink:
 ---
 day: 2026-12-08
-cancel all
 ---
 day: 2026-12-06
 done sgt
