@@ -35,6 +35,7 @@ apk:
 apklink:
 ---
 day: 2026-12-08
+done all
 ---
 day: 2026-12-06
 done sgt
